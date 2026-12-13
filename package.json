@@ -1,6 +1,6 @@
 {
     "name": "gd-bs",
-    "version": "6.9.31",
+    "version": "6.9.32",
     "description": "Bootstrap JavaScript, TypeScript and Web Components library.",
     "main": "build/index.js",
     "typings": "src/index.d.ts",
@@ -34,7 +34,7 @@
     "homepage": "https://dattabase.com/extras/bs",
     "dependencies": {
         "@floating-ui/dom": "^1.8.0",
-        "bootstrap": "^5.3.8",
+        "bootstrap": "^5.3.9",
         "bootstrap-icons": "^1.13.2",
         "core-js": "^3.51.0"
     },
