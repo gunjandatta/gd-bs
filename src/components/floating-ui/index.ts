@@ -55,6 +55,9 @@ class _FloatingUI {
     private _options: ComputePositionConfig = null;
     private _props: IFloatingUIProps = null;
 
+    // Counter for id
+    private static _idCounter = 0;
+
     // Constructor
     constructor(props: IFloatingUIProps) {
         this._elIgnore = [];
@@ -65,7 +68,7 @@ class _FloatingUI {
         this._elContent = document.createElement("div");
         this._elContent.classList.add("bs");
         this._elContent.classList.add("floating-ui");
-        this._elContent.id = props.id || "fui-" + Date.now();
+        this._elContent.id = props.id || `fui-${_FloatingUI._idCounter++}-${Date.now()}`;
         this._elContent.appendChild(props.elContent);
         this._elContent.setAttribute("data-theme", this.getTheme(this._props.theme));
         setClassNames(this._elContent, this._props.className);
@@ -370,18 +373,21 @@ class _FloatingUI {
         }
     }
 
-    setContent(el) { this._elContent = el; this.refresh(); }
+    setContent(el) {
+        // Clear the element
+        while (this._elContent.firstChild) { this._elContent.removeChild(this._elContent.firstChild); }
+        this._elContent.appendChild(el);
+        this._elArrow ? this._elContent.appendChild(this._elArrow) : null;
+        this.refresh();
+    }
 
     // Hides the content
     hide() {
         // Remove it from the document
         this._elContent.classList.add("d-none");
-
-        // Get the element
-        let elContent = document.getElementById(this._elContent.id);
-        if (elContent) {
+        if (this._elContent.isConnected) {
             // Remove the element from the page
-            document.body.removeChild(elContent);
+            this._elContent.remove();
 
             // Call the event
             this._props.onHide ? this._props.onHide() : null;
@@ -389,7 +395,7 @@ class _FloatingUI {
     }
 
     // Determines if the content is visible
-    get isVisible(): boolean { return !this._elContent.classList.contains("d-none"); }
+    get isVisible(): boolean { return this._elContent.isConnected && !this._elContent.classList.contains("d-none"); }
 
     // Refreshes the position of the floating ui
     refreshPosition() { this.refresh(); }
@@ -398,7 +404,7 @@ class _FloatingUI {
     show() {
         // Append it to the document
         this._elContent.classList.remove("d-none");
-        if (!document.body.contains(this._elContent)) {
+        if (!this._elContent.isConnected) {
             // Add the element to the page
             document.body.appendChild(this._elContent);
 
